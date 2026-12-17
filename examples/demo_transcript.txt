@@ -1,0 +1,166 @@
+
+>>> memote_score({"path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft.xml"})
+{
+ "status": "ok",
+ "model_id": "e_coli_core",
+ "total_score": 0.5766,
+ "sections": [
+  {
+   "section": "consistency",
+   "score": 0.9933
+  },
+  {
+   "section": "annotation_met",
+   "score": 0.7936
+  },
+  {
+   "section": "annotation_rxn",
+   "score": 0.5527
+  },
+  {
+   "section": "annotation_gene",
+   "score": 0.1511
+  },
+  {
+   "section": "annotation_sbo",
+   "score": 0.2017
+  }
+ ],
+ "tests_failed": 12,
+ "tests_passed": 13,
+ "cached": false
+}
+
+>>> memote_failing_tests({"path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft.xml", "limit": 3})
+{
+ "status": "ok",
+ "model_id": "e_coli_core",
+ "failing_total": 12,
+ "returned": 3,
+ "tests": [
+  {
+   "test": "test_reaction_sbo_presence",
+   "section": "annotation_sbo",
+   "title": "Reaction General SBO Presence",
+   "reason": "78% of the checked items fail. The Systems Biology Ontology (SBO) allows researchers to annotate a model with terms which indicate the intended function of its individual components.",
+   "cost": 1.562
+  },
+  {
+   "test": "test_gene_product_annotation_overview",
+   "section": "annotation_gene",
+   "title": "Gene Annotations Per Database",
+   "reason": "97% of the checked items fail. Specific database cross-references are paramount to mapping information.",
+   "cost": 0.968,
+   "failing_items": [
+    "asap",
+    "ccds",
+    "ecogene",
+    "hprd",
+    "kegg.genes",
+    "ncbigene",
+    "ncbigi",
+    "ncbiprotein",
+    "refseq",
+    "uniprot"
+   ]
+  },
+  {
+   "test": "test_gene_product_annotation_wrong_ids",
+   "section": "annotation_gene",
+   "title": "Gene Annotation Conformity Per Database",
+   "reason": "90% of the checked items fail. To identify databases and the identifiers belonging to them, computational tools rely on the presence of specific patterns.",
+   "cost": 0.9,
+   "failing_items": [
+    "asap",
+    "ccds",
+    "ecogene",
+    "hprd",
+    "kegg.genes",
+    "ncbigene",
+    "ncbigi",
+    "refseq",
+    "uniprot"
+   ]
+  }
+ ],
+ "cached": true
+}
+
+>>> refinegems_prune_mass_unbalanced({"path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft.xml", "output_path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft_pruned.xml"})
+{
+ "status": "ok",
+ "model_id": "e_coli_core",
+ "output_path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft_pruned.xml",
+ "removed_reactions": [
+  "UNBAL"
+ ],
+ "count": 1,
+ "truncated": false
+}
+
+>>> model_diff({"path_a": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft.xml", "path_b": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft_pruned.xml"})
+{
+ "status": "ok",
+ "model_a": "e_coli_core",
+ "model_b": "e_coli_core",
+ "reactions": {
+  "added": [],
+  "removed": [
+   "UNBAL"
+  ],
+  "n_added": 0,
+  "n_removed": 1
+ },
+ "metabolites": {
+  "added": [],
+  "removed": [],
+  "n_added": 0,
+  "n_removed": 0
+ },
+ "genes": {
+  "added": [],
+  "removed": [],
+  "n_added": 0,
+  "n_removed": 0
+ },
+ "changed_reactions": [],
+ "n_changed_reactions": 0,
+ "objective": {
+  "a": "1.0*Biomass_Ecoli_core - 1.0*Biomass_Ecoli_core_reverse_2cdba",
+  "b": "1.0*Biomass_Ecoli_core - 1.0*Biomass_Ecoli_core_reverse_2cdba",
+  "changed": false
+ },
+ "identical": false
+}
+
+>>> memote_score({"path": "D:\\oss-work\\gem-qc-mcp\\demo_work\\draft_pruned.xml"})
+{
+ "status": "ok",
+ "model_id": "e_coli_core",
+ "total_score": 0.5783,
+ "sections": [
+  {
+   "section": "consistency",
+   "score": 0.9971
+  },
+  {
+   "section": "annotation_met",
+   "score": 0.7936
+  },
+  {
+   "section": "annotation_rxn",
+   "score": 0.5556
+  },
+  {
+   "section": "annotation_gene",
+   "score": 0.1511
+  },
+  {
+   "section": "annotation_sbo",
+   "score": 0.2019
+  }
+ ],
+ "tests_failed": 9,
+ "tests_passed": 16,
+ "cached": false
+}
