@@ -32,7 +32,9 @@ def test_server_works_over_stdio(models):
     from mcp.client.stdio import stdio_client
 
     async def run():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "gem_qc_mcp.server"])
+        params = StdioServerParameters(
+            command=sys.executable, args=["-m", "gem_qc_mcp.server"], cwd=str(models["folder"])
+        )
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()

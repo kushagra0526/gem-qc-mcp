@@ -3,6 +3,12 @@ from cobra import Reaction
 from cobra.io import load_model, write_sbml_model
 
 
+@pytest.fixture(autouse=True)
+def workspace(tmp_path_factory, monkeypatch):
+    """Allow the whole pytest temp folder; individual tests change this."""
+    monkeypatch.setenv("GEM_QC_WORKSPACE", str(tmp_path_factory.getbasetemp()))
+
+
 @pytest.fixture(scope="session")
 def models(tmp_path_factory):
     """SBML files made from cobra's "textbook" model (E. coli core)."""

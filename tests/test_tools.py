@@ -52,10 +52,11 @@ def test_fix_reaction_bounds(models, tmp_path):
     out = tmp_path / "fixed.xml"
     result = tools.refinegems_fix_reaction_bounds(str(models["textbook"]), str(out))
     assert result["status"] == "ok" and out.is_file()
-    # refineGEMs resets the ATPM lower bound of 8.39 to 0, which a modeller may not want.
-    assert result["changed_reactions"] == [
-        {"reaction": "ATPM", "before": [8.39, 1000.0], "after": [0.0, 1000.0]}
+    assert result["changed_bounds"] == [
+        {"reaction": "ATPM", "old": [8.39, 1000.0], "new": [0.0, 1000.0]}
     ]
+    # refineGEMs resets the ATPM lower bound of 8.39 to 0, which a modeller may not want.
+    assert len(result["warnings"]) == 1 and "ATPM" in result["warnings"][0]
     assert sha(models["textbook"]) == before
 
 
@@ -108,6 +109,23 @@ def test_model_diff_bad_paths(models, tmp_path):
     assert_error(tools.model_diff(str(models["textbook"]), str(models["not_sbml"])), "invalid_model")
 
 
-def test_workspace_limit(models, tmp_path, monkeypatch):
+def test_workspace_env_limits_paths(models, tmp_path, monkeypatch):
     monkeypatch.setenv("GEM_QC_WORKSPACE", str(tmp_path / "elsewhere"))
-    assert_error(tools.model_diff(str(models["textbook"]), str(models["textbook"])), "path_outside_workspace")
+    assert_error(tools.model_diff(str(models["textbook"]), str(models["textbook"])), "forbidden_path")
+
+
+def test_default_workspace_is_the_working_directory(models, tmp_path, monkeypatch):
+    monkeypatch.delenv("GEM_QC_WORKSPACE")
+    inside = tmp_path / "inside"
+    inside.mkdir()
+    (inside / "m.xml").write_bytes(models["textbook"].read_bytes())
+    monkeypatch.chdir(inside)
+    assert tools.model_diff("m.xml", "m.xml")["status"] == "ok"
+    # Absolute paths and ".." both leave the working directory.
+    assert_error(tools.model_diff(str(models["textbook"]), "m.xml"), "forbidden_path")
+    assert_error(tools.model_diff("../inside/../../" + models["textbook"].name, "m.xml"), "forbidden_path")
+    # Writes are limited too.
+    assert_error(
+        tools.refinegems_fix_reaction_bounds("m.xml", str(tmp_path / "outside.xml")), "forbidden_path"
+    )
+    assert not (tmp_path / "outside.xml").exists()

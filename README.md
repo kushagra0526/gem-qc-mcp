@@ -16,7 +16,7 @@ Each tool returns JSON with `"status"`: `"ok"` or `"error"` (errors add `"error"
 | `refinegems_prune_mass_unbalanced(path, output_path)` | refineGEMs `prune_mass_unbalanced_reacs`; returns the removed reactions; writes a new file |
 | `model_diff(path_a, path_b)` | what changed between two model files |
 
-Nothing is changed in place: the two refineGEMs tools refuse to overwrite a file. `EXPLAIN.md` explains every tool and why it is built the way it is; `SKILLS.md` has the agent workflows.
+Nothing is changed in place: the two refineGEMs tools refuse to overwrite a file. `refinegems_fix_reaction_bounds` returns `changed_bounds` (reaction, old and new bounds) and `warnings`, for example when a maintenance reaction (ATPM or NGAM) loses its non-zero lower bound. `EXPLAIN.md` explains every tool and why it is built the way it is; `SKILLS.md` has the agent workflows.
 
 ## Install
 
@@ -45,7 +45,7 @@ The server speaks MCP over stdio. For Claude Desktop (`claude_desktop_config.jso
 }
 ```
 
-`GEM_QC_WORKSPACE` is optional. When set, every input and output path must be inside that folder.
+`GEM_QC_WORKSPACE` is optional. Every input and output path must be inside the workspace: that folder if the variable is set, otherwise the server's working directory. Other paths (absolute, `..`, or through symlinks) are refused with `"error": "forbidden_path"`. Set the variable in your client config so the workspace does not depend on where the client starts the server.
 
 ## Use it next to cobrapy-mcp
 
@@ -76,9 +76,8 @@ The repair raises the consistency section from 0.9933 to 0.9971 and the total fr
 ## Limits
 
 - A MEMOTE run (the 27 scored tests) takes about a minute on a small model and longer on large ones. Results are cached in memory by file hash and solver time limit.
-- Without `GEM_QC_WORKSPACE` the agent can read any file and create new files anywhere your user account can. Set it.
-- Only two refineGEMs functions are exposed. refineGEMs' MIRIAM annotation polishing failed on the textbook model with the installed bioregistry version, so it is not included.
-- `refinegems_fix_reaction_bounds` is a heuristic: on the textbook model it changes the lower bound of the maintenance reaction ATPM from 8.39 to 0. Always read the returned list.
+- Only two refineGEMs functions are exposed. refineGEMs' MIRIAM annotation polishing (`polish_annotations`) crashes with a `TypeError` on identifiers.org URIs of the form `https://identifiers.org/chebi/CHEBI:10270`, which COBRApy writes (reproduced with bioregistry 0.13.67, inside refineGEMs' pin), so it is not included.
+- `refinegems_fix_reaction_bounds` is a heuristic, and refineGEMs documents it that way: a lower bound above zero is set to zero. On the textbook model that changes the lower bound of the maintenance reaction ATPM from 8.39 to 0; the tool adds a warning for that. Always read the returned list.
 - Tested on cobra 0.32.1, memote 0.17.0, refineGEMs 2.0.0, mcp 2.3.0, Windows, Python 3.12.
 
 ## Tests
@@ -87,7 +86,7 @@ The repair raises the consistency section from 0.9933 to 0.9971 and the total fr
 pytest
 ```
 
-15 tests, about one minute (one MEMOTE run, cached). Every tool has a test on the `textbook` model and one or more bad-path tests (missing file, invalid SBML, refusing to overwrite).
+16 tests, about one minute (one MEMOTE run, cached). Every tool has a test on the `textbook` model and one or more bad-path tests (missing file, invalid SBML, refusing to overwrite).
 
 ## AI assistance
 

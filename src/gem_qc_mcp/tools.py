@@ -9,6 +9,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -45,15 +46,16 @@ def _guard(func):
     return wrapper
 
 
-def _workspace() -> Path | None:
+def _workspace() -> Path:
+    """The only folder tools may read from and write to: GEM_QC_WORKSPACE, else the working directory."""
     root = os.environ.get("GEM_QC_WORKSPACE")
-    return Path(root).expanduser().resolve() if root else None
+    return Path(root).expanduser().resolve() if root else Path.cwd().resolve()
 
 
 def _check_in_workspace(path: Path) -> None:
     root = _workspace()
-    if root is not None and root not in (path, *path.parents):
-        raise ToolError("path_outside_workspace", f"{path} is outside {root}")
+    if root not in (path, *path.parents):
+        raise ToolError("forbidden_path", f"{path} is outside the workspace {root}")
 
 
 def _input_path(path: str) -> Path:
@@ -168,6 +170,14 @@ def memote_failing_tests(path: str, limit: int = 10, solver_timeout: int = 10) -
     }
 
 
+_MAINTENANCE = re.compile(r"(?<![A-Za-z])(atpm|ngam)(?![A-Za-z])|maintenance", re.IGNORECASE)
+
+
+def _is_maintenance(reaction) -> bool:
+    """ATPM or NGAM (non-growth-associated maintenance), matched by id or name."""
+    return bool(_MAINTENANCE.search(f"{reaction.id} {reaction.name or ''}"))
+
+
 def _refine_curate(path: str, output_path: str, action: str) -> dict:
     source = _input_path(path)
     target = _output_path(output_path, source)
@@ -178,14 +188,22 @@ def _refine_curate(path: str, output_path: str, action: str) -> dict:
     # refineGEMs is slow to import, so it is imported only when a tool needs it.
     from refinegems.curation import curate
 
+    extra: dict[str, Any] = {}
     if action == "bounds":
         curate.fix_reac_bounds(model)
         changed = [
-            {"reaction": r.id, "before": list(reactions_before[r.id]), "after": [r.lower_bound, r.upper_bound]}
+            {"reaction": r.id, "old": list(reactions_before[r.id]), "new": [r.lower_bound, r.upper_bound]}
             for r in model.reactions
             if reactions_before[r.id] != (r.lower_bound, r.upper_bound)
         ]
-        key = "changed_reactions"
+        key = "changed_bounds"
+        extra["warnings"] = [
+            f"{r.id} ({r.name}) looks like a maintenance reaction. Its lower bound went from "
+            f"{reactions_before[r.id][0]:g} to {r.lower_bound:g}, so the model no longer has to "
+            "spend energy on maintenance. Check this before keeping the file."
+            for r in model.reactions
+            if _is_maintenance(r) and reactions_before[r.id][0] != 0 and r.lower_bound == 0
+        ]
     else:
         curate.prune_mass_unbalanced_reacs(model)
         changed = sorted(set(reactions_before) - {r.id for r in model.reactions})
@@ -198,6 +216,7 @@ def _refine_curate(path: str, output_path: str, action: str) -> dict:
         key: changed[:MAX_LISTED],
         "count": len(changed),
         "truncated": len(changed) > MAX_LISTED,
+        **extra,
     }
 
 
