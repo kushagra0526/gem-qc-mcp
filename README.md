@@ -1,5 +1,7 @@
 # gem-qc-mcp
 
+[![CI](https://github.com/kushagra0526/gem-qc-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/kushagra0526/gem-qc-mcp/actions/workflows/ci.yml)
+
 An [MCP](https://modelcontextprotocol.io) server that lets an AI agent check the **quality** of a genome-scale metabolic model with [MEMOTE](https://github.com/opencobra/memote) and [refineGEMs](https://github.com/draeger-lab/refinegems). It is a prototype for the NRNB Google Summer of Code idea [nrnb/GoogleSummerOfCode#280](https://github.com/nrnb/GoogleSummerOfCode/issues/280) (MCP tools for systems-biology software).
 
 It does not simulate. Simulation (FBA, knockouts, FVA) is the job of [cobrapy-mcp](https://github.com/Alwinj03/cobrapy-mcp) (PyPI: `cobra-mcp`), a separate server. This one works on files, so both can point at the same models.
