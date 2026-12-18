@@ -1,0 +1,31 @@
+connected: gem-qc (5 tools)
+connected: cobra (20 tools)
+
+> gem-qc memote_score draft.xml
+{
+ "status": "ok",
+ "total_score": 0.5766
+}
+
+> gem-qc refinegems_prune_mass_unbalanced
+{
+ "status": "ok",
+ "output_path": "D:\\oss-work\\integ\\w\\fixed.xml",
+ "count": 1,
+ "removed_reactions": [
+  "UNBAL"
+ ]
+}
+
+> cobra load_model_from_file fixed.xml
+{
+ "revision_id": "rev_80422aee2255"
+}
+
+> cobra run_fba
+{
+ "status": "optimal",
+ "objective_value": 0.8739215069684279
+}
+
+full FBA payload keys: ['revision_id', 'run_id', 'method', 'solver', 'status', 'objective_value', 'total_flux', 'elapsed_s', 'top_fluxes', 'truncated', 'total_count', 'resource_uri']

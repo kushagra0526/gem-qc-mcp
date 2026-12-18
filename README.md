@@ -51,7 +51,7 @@ The server speaks MCP over stdio. For Claude Desktop (`claude_desktop_config.jso
 
 ## Use it next to cobrapy-mcp
 
-Run both servers with the same models folder, for example `uvx cobra-mcp --workspace-root /path/to/your/models` for cobrapy-mcp (see its README). An agent then uses this server to score and repair a model file and cobrapy-mcp to simulate the original and the repaired file. I have not run the two servers together in one client yet; the hand-over is only a file path.
+Run both servers with the same models folder, for example `uvx cobra-mcp --workspace-root /path/to/your/models` for cobrapy-mcp (see its README). An agent then uses this server to score and repair a model file and cobrapy-mcp to simulate the original and the repaired file. The hand-over is only a file path. [`examples/integration.py`](examples/integration.py) starts both servers from one client config ([`examples/mcp-config.json`](examples/mcp-config.json)) and runs MEMOTE score, prune a mass-unbalanced reaction, then load the fixed file and run FBA in cobra-mcp 0.1.1 (objective 0.8739 on the textbook model). The transcript is in [`examples/integration_transcript.txt`](examples/integration_transcript.txt). cobra-mcp has its own `run_model_qc` for mass/charge balance and blocked reactions; it does not run MEMOTE or refineGEMs.
 
 ## Demo
 
@@ -77,10 +77,24 @@ The repair raises the consistency section from 0.9933 to 0.9971 and the total fr
 
 ## Limits
 
-- A MEMOTE run (the 27 scored tests) takes about a minute on a small model and longer on large ones. Results are cached in memory by file hash and solver time limit.
+- A MEMOTE run (the 27 scored tests) takes about a minute on the textbook model (95 reactions) and 74 s on iML1515 (below). Results are cached in memory by file hash and solver time limit.
 - Only two refineGEMs functions are exposed. refineGEMs' MIRIAM annotation polishing (`polish_annotations`) crashes with a `TypeError` on identifiers.org URIs of the form `https://identifiers.org/chebi/CHEBI:10270`, which COBRApy writes (reproduced with bioregistry 0.13.67, inside refineGEMs' pin), so it is not included.
 - `refinegems_fix_reaction_bounds` is a heuristic, and refineGEMs documents it that way: a lower bound above zero is set to zero. On the textbook model that changes the lower bound of the maintenance reaction ATPM from 8.39 to 0; the tool adds a warning for that. Always read the returned list.
 - Tested on cobra 0.32.1, memote 0.17.0, refineGEMs 2.0.0, mcp 2.3.0, Windows, Python 3.12.
+
+## Large model: iML1515
+
+Model from BiGG (`iML1515.xml`, 2,712 reactions, 1,877 metabolites, 1,516 genes), Windows 11, Python 3.12, one run each, MEMOTE solver time limit 30 s. Every tool returned `"status": "ok"`.
+
+| tool | seconds |
+|---|---|
+| `model_diff` (same file twice) | 17.3 |
+| `refinegems_fix_reaction_bounds` | 18.0 (1 reaction changed: ATPM, with warning) |
+| `refinegems_prune_mass_unbalanced` | 23.8 (1 reaction removed) |
+| `memote_score` (total 0.907) | 74.4 |
+| `memote_failing_tests` | 0.0 after `memote_score` (cached); a cold call costs the same as `memote_score` |
+
+`model_diff` loads the file twice, so a load is about 8 s; the refineGEMs tools also pay for importing refineGEMs (about 9 s).
 
 ## Tests
 

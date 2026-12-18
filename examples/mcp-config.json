@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "gem-qc": {
+      "command": "python",
+      "args": ["-m", "gem_qc_mcp.server"],
+      "env": { "GEM_QC_WORKSPACE": "WORKDIR" }
+    },
+    "cobra": {
+      "command": "cobra-mcp",
+      "args": [],
+      "env": { "COBRA_MCP_WORKSPACE_ROOT": "WORKDIR" }
+    }
+  }
+}
