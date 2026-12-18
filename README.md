@@ -53,6 +53,19 @@ The server speaks MCP over stdio. For Claude Desktop (`claude_desktop_config.jso
 
 Run both servers with the same models folder, for example `uvx cobra-mcp --workspace-root /path/to/your/models` for cobrapy-mcp (see its README). An agent then uses this server to score and repair a model file and cobrapy-mcp to simulate the original and the repaired file. The hand-over is only a file path. [`examples/integration.py`](examples/integration.py) starts both servers from one client config ([`examples/mcp-config.json`](examples/mcp-config.json)) and runs MEMOTE score, prune a mass-unbalanced reaction, then load the fixed file and run FBA in cobra-mcp 0.1.1 (objective 0.8739 on the textbook model). The transcript is in [`examples/integration_transcript.txt`](examples/integration_transcript.txt). cobra-mcp has its own `run_model_qc` for mass/charge balance and blocked reactions; it does not run MEMOTE or refineGEMs.
 
+## Run with Docker
+
+**Untested.** The files below were written on a machine where the Docker daemon was not running, so the image has never been built. Treat them as a starting point; if the build fails, open an issue.
+
+`Dockerfile` has two targets: `gem-qc` (this server, MEMOTE 0.17.0, refineGEMs 2.1.0, cobra 0.32.1, mcp 2.3.0 on Python 3.12) and `cobra` (cobra-mcp 0.1.1). `docker-compose.yml` defines one service for each and mounts `./workspace` into both at `/workspace` (`GEM_QC_WORKSPACE` and `COBRA_MCP_WORKSPACE_ROOT` point there).
+
+```bash
+docker compose build
+cp my_model.xml workspace/
+```
+
+Both servers use stdio, so a client starts them with `docker compose run --rm -i -T <service>`; `docker compose up` would exit at once. Client config: [`examples/mcp-config-docker.json`](examples/mcp-config-docker.json). Start the client from the repository folder, and give it model paths inside `/workspace` (for example `/workspace/my_model.xml` for cobra-mcp; this server also takes relative paths).
+
 ## Demo
 
 `examples/demo.py` starts the real server over stdio, builds a copy of cobra's `textbook` model (E. coli core) with one extra reaction that does not balance (`UNBAL`: ATP to NAD), and runs: score, failing tests, prune, diff, rescore. Output, shortened (the full run is in `examples/demo_transcript.txt`):

@@ -1,0 +1,7 @@
+venv
+venv312
+.git
+**/__pycache__
+.pytest_cache
+workspace
+examples

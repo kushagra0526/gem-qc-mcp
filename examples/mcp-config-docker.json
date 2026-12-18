@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "gem-qc": { "command": "docker", "args": ["compose", "run", "--rm", "-i", "-T", "gem-qc"] },
+    "cobra": { "command": "docker", "args": ["compose", "run", "--rm", "-i", "-T", "cobra"] }
+  }
+}

@@ -1,0 +1,19 @@
+# UNTESTED. Both servers speak MCP over stdio, so an MCP client starts them with
+# `docker compose run --rm -i -T <service>`; `docker compose up` alone would just exit.
+services:
+  gem-qc:
+    build: { context: ., target: gem-qc }
+    image: gem-qc-mcp:dev
+    stdin_open: true
+    environment:
+      GEM_QC_WORKSPACE: /workspace
+    volumes:
+      - ./workspace:/workspace
+  cobra:
+    build: { context: ., target: cobra }
+    image: gem-qc-mcp-cobra:dev
+    stdin_open: true
+    environment:
+      COBRA_MCP_WORKSPACE_ROOT: /workspace
+    volumes:
+      - ./workspace:/workspace
