@@ -1,4 +1,4 @@
-# UNTESTED. Both servers speak MCP over stdio, so an MCP client starts them with
+# Image build checked in CI (docker compose build); never run. Both servers speak MCP over stdio, so an MCP client starts them with
 # `docker compose run --rm -i -T <service>`; `docker compose up` alone would just exit.
 services:
   gem-qc:

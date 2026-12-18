@@ -55,7 +55,7 @@ Run both servers with the same models folder, for example `uvx cobra-mcp --works
 
 ## Run with Docker
 
-**Untested.** The files below were written on a machine where the Docker daemon was not running, so the image has never been built. Treat them as a starting point; if the build fails, open an issue.
+**Built in CI, never run.** The `docker-build` CI job builds both images, but I have not started a container or connected a client to one (the Docker daemon was not running on my machine). Treat the run steps below as untested; if something fails, open an issue.
 
 `Dockerfile` has two targets: `gem-qc` (this server, MEMOTE 0.17.0, refineGEMs 2.0.0, cobra 0.32.1, mcp 2.3.0 on Python 3.12) and `cobra` (cobra-mcp 0.1.1). `docker-compose.yml` defines one service for each and mounts `./workspace` into both at `/workspace` (`GEM_QC_WORKSPACE` and `COBRA_MCP_WORKSPACE_ROOT` point there).
 

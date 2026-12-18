@@ -1,4 +1,4 @@
-# UNTESTED: written 2026-12-18 on a machine where the Docker daemon was not running.
+# Image build checked in CI (docker-build job); never run in a container.
 FROM python:3.12-slim AS base
 ENV PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1
 RUN useradd --create-home app && mkdir /workspace && chown app /workspace
