@@ -11,8 +11,8 @@ ENV COBRA_MCP_WORKSPACE_ROOT=/workspace
 ENTRYPOINT ["cobra-mcp"]
 
 FROM base AS gem-qc
-# Versions that ran on 2026-12-18 (Windows, Python 3.12); bioregistry stays inside refineGEMs' pin.
-RUN pip install memote==0.17.0 refineGEMs==2.1.0 cobra==0.32.1 mcp==2.3.0 bioregistry==0.13.67
+# Release versions the tools were tested with (Windows, Python 3.12). refineGEMs 2.0.0 is the latest PyPI release.
+RUN pip install memote==0.17.0 refineGEMs==2.0.0 cobra==0.32.1 mcp==2.3.0
 COPY pyproject.toml README.md /src/
 COPY src /src/src
 RUN pip install --no-deps /src
